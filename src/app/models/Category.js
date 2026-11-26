@@ -9,12 +9,13 @@ class Category extends Model {
                 url: {
                     type: Sequelize.VIRTUAL,
                     get() {
-                        return `https://codeburger-api-production-a066.up.railway.app/category-file/${this.path}`
+                        return `http://localhost:3001/category-file/${this.path}`
                     }
                 }
             },
             {
-                sequelize
+                sequelize,
+                tableName: 'Categories'
             }
         )
         return this

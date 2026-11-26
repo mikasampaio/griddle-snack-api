@@ -3,15 +3,17 @@ import Product from '../models/Product'
 import Category from '../models/Category'
 import Order from '../schemas/Order'
 import User from '../models/User'
+import { v4 as uuid } from 'uuid'
 
 class OrderController {
     async store(request, response) {
 
         const schema = Yup.object().shape({
-            products: Yup.array().required().of(
+            customerName: Yup.string().trim().min(1),
+            products: Yup.array().min(1).required().of(
                 Yup.object().shape({
-                    id: Yup.number().required(),
-                    quantity: Yup.number().required()
+                    id: Yup.number().integer().positive().required(),
+                    quantity: Yup.number().integer().positive().required()
                 })
             ),
         })
@@ -35,6 +37,16 @@ class OrderController {
             }]
         })
 
+        if (updatedProducts.length !== new Set(productsId).size) {
+            return response.status(400).json({ error: 'Produto não encontrado' })
+        }
+
+        const customerName = request.body.customerName?.trim()
+        if (customerName) {
+            const user = await User.findByPk(request.userId)
+            if (!user?.admin) return response.status(401).json({ error: 'Sem permissão' })
+        }
+
         const editedProducts = updatedProducts.map(product => {
             const productIndex = request.body.products.findIndex(
                 (requestProduct) => requestProduct.id === product.id
@@ -43,7 +55,7 @@ class OrderController {
             const newProduct = {
                 id: product.id,
                 name: product.name,
-                price: product.price,
+                price: product.priceFinal,
                 category: product.category.name,
                 url: product.url,
                 quantity: request.body.products[productIndex].quantity
@@ -54,8 +66,8 @@ class OrderController {
 
         const order = {
             user: {
-                id: request.userId,
-                name: request.userName,
+                id: customerName ? `manual:${uuid()}` : request.userId,
+                name: customerName || request.userName,
             },
             products: editedProducts,
             status: 'Pedido realizado',

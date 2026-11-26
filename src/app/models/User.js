@@ -5,6 +5,7 @@ class User extends Model {
     static init(sequelize) {
         super.init(
             {
+                id: { type: Sequelize.UUID, defaultValue: Sequelize.UUIDV4, primaryKey: true },
                 name: Sequelize.STRING,
                 email: Sequelize.STRING,
                 password: Sequelize.VIRTUAL,
@@ -12,7 +13,8 @@ class User extends Model {
                 admin: Sequelize.BOOLEAN
             },
             {
-                sequelize
+                sequelize,
+                tableName: 'Users'
             }
         )
 

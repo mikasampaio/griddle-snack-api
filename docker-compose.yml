@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: codeburger-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: devclub
+    ports:
+      - "5434:5432"   # 5432/5433 já ocupadas por outros projetos
+    volumes:
+      - codeburger_pg:/var/lib/postgresql/data
+
+  mongo:
+    image: mongo:7
+    container_name: codeburger-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - codeburger_mongo:/data/db
+
+volumes:
+  codeburger_pg:
+  codeburger_mongo:

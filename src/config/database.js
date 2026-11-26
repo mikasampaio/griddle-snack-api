@@ -1,9 +1,14 @@
+// sequelize-cli carrega este arquivo direto (CommonJS), então o dotenv vai aqui
+require("dotenv").config();
+
 module.exports = {
   dialect: "postgres",
-  url: "postgresql://postgres:FmoMNBxvsBDVTkfuZWQNnZzWFKiNfEOi@roundhouse.proxy.rlwy.net:18524/railway",
+  host: process.env.DB_HOST || "localhost",
+  port: process.env.DB_PORT || 5432,
+  username: process.env.DB_USER || "postgres",
+  password: process.env.DB_PASS || "postgres",
+  database: process.env.DB_NAME || "devclub",
   define: {
     timestamps: true,
-    underscored: true,
-    underscoredAll: true,
   },
 };

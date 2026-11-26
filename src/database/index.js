@@ -5,8 +5,11 @@ import configDatabase from "../config/database";
 import User from "../app/models/User";
 import Product from "../app/models/Product";
 import Category from "../app/models/Category";
+import Page from "../app/models/Page";
+import Settings from "../app/models/Settings";
+import Review from "../app/models/Review";
 
-const models = [User, Product, Category];
+const models = [User, Product, Category, Page, Settings, Review];
 
 class Database {
   constructor() {
@@ -15,9 +18,7 @@ class Database {
   }
 
   init() {
-    this.connection = new Sequelize(
-      "postgresql://postgres:FmoMNBxvsBDVTkfuZWQNnZzWFKiNfEOi@roundhouse.proxy.rlwy.net:18524/railway"
-    );
+    this.connection = new Sequelize(configDatabase);
     models
       .map((model) => model.init(this.connection))
       .map(
@@ -27,11 +28,7 @@ class Database {
 
   mongo() {
     this.mongoConnection = mongoose.connect(
-      "mongodb://mongo:RpEgTPWdbAAscHsQwpgRwnjaIseHulwJ@monorail.proxy.rlwy.net:28522",
-      {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-      }
+      process.env.MONGO_URL || "mongodb://localhost:27017/devclub"
     );
   }
 }

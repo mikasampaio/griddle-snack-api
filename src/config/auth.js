@@ -1,4 +1,4 @@
 export default {
-    secretKey: 'ce5fcd5554d2cb03568ccb7e8e43e3ba',
-    expiresIn: '5d'
+    secretKey: process.env.JWT_SECRET,
+    expiresIn: process.env.JWT_EXPIRES_IN || '5d'
 }

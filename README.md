@@ -1,67 +1,136 @@
-# Descrição
+# 🍔 CodeBurger — API
 
-Responsável pelo desenvolvimento de uma aplicação Back-End utilizando Node.js, com a utilização de banco de dados relacional PostgreSQL e não relacional MongoDB. Implementação do banco de dados PostgreSQL, definindo tabelas elaboradas para produtos, categorias e usuários, e do banco de dados MongoDB para armazenar dados não estruturados, proporcionando facilidade na gestão de informações relacionadas a pedidos. Utilização do Sequelize como ORM, criando migrações, modelos e controladores no PostgreSQL. Utilização do Docker para criar containers virtuais. Implementação de ESLint e Prettier para garantir código limpo e legível. Implementação de JWT (JSON Web Tokens) para criar tokens seguros, garantindo a autenticação e autorização para os usuários. Uso de bcrypt para criptografar senhas, reforçando a segurança dos dados dos usuários.
+API REST da hamburgueria CodeBurger: catálogo, autenticação, pedidos e um painel administrativo.
 
-# Sistema de API de Hamburgueria (Back-End)
+Construída em **Node.js + Express**, com **persistência poliglota** — **PostgreSQL** (via Sequelize) para o domínio relacional (usuários, produtos, categorias, páginas, avaliações, configurações) e **MongoDB** (via Mongoose) para os **pedidos**, que têm estrutura flexível e alto volume de escrita.
 
+> Frontend: [CodeBurger — Frontend](../codeburger-frontend).
 
+---
 
+## ✨ Funcionalidades
+- **Autenticação JWT** com senhas em hash (bcrypt) e middleware de autorização.
+- **Catálogo**: produtos (com upload de imagem, ofertas/descontos, ingredientes, descrição) e categorias.
+- **Pedidos**:
+  - Checkout de **convidado ou usuário logado** (autenticação opcional) — convidado gera uma **conta prévia**.
+  - Dados de entrega (endereço, contato, forma de pagamento, troco).
+  - **Acompanhamento público por ID** e **listagem dos pedidos do usuário** logado.
+  - Atualização de status restrita a administradores.
+- **CMS leve**: páginas legais, avaliações de produtos e configurações da loja.
+- **CORS configurável** por ambiente e **migrations/seeds** versionadas.
 
-## Descrição detalhadas
+---
 
+## 🛠️ Stack
 
-- Responsável pelo desenvolvimento de aplicação Back-End, utilizando-o Node.js;
-- Utilização de banco de dados relacional (PostgreSQL) e não relacional (MongoDB);
-- Implementação de banco de dados PostgreSQL, definindo tabelas elaboradas para produtos, categorias e usuários;
-- Implementação de banco de dados MongoDB para armazenar dados não estruturados, proporcionando facilidade na gestão de informações relacionadas a pedidos;
-- Utilização do Sequelize para ORM, criando migrações, modelos e controladores no PostgreSQL;
-- Utilização do Docker para criar containers virtuais;
-- Implementação de boas práticas de codificação,incluindo o uso de ESLint e Prettier para garantir código limpo e legível;
-- Implementação de JWT (JSON Web Tokens) para criar tokens seguros, garantindo a autenticação e autorização para os usuários;
-- Uso de bcrypt para criptografar senhas, reforçando a segurança dos dados dos usuários.
+| Área | Tecnologias |
+|------|-------------|
+| Runtime | **Node.js**, **Express** |
+| Banco relacional | **PostgreSQL** + **Sequelize** |
+| Banco de documentos | **MongoDB** + **Mongoose** |
+| Auth | **JWT** (jsonwebtoken), **bcrypt** |
+| Validação | **Yup** |
+| Upload | **Multer** |
+| Infra | **Docker Compose**, dotenv, **Sucrase** (ESM) |
 
+---
 
-## Tecnologias utilizadas
+## 🏛️ Arquitetura
 
-<p align="center">
-  <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=nodejs,express,sequelize,postgresql,mongodb,docker,linux,git,vscode&perline=14" />
-  </a>
-</p>
+Padrão em camadas sobre o Express:
 
-## Como rodar localmente
-
-Pré-requisitos: **Node 18+**, **Yarn** e **Docker**.
-
-```bash
-# 1. Variáveis de ambiente
-cp .env.example .env        # ajuste os valores se quiser
-
-# 2. Subir Postgres + MongoDB
-docker compose up -d
-
-# 3. Dependências
-yarn
-
-# 4. Criar as tabelas
-yarn sequelize db:migrate
-
-# 5. Rodar a API (http://localhost:3001)
-yarn dev
+```
+src/
+├── app/
+│   ├── controllers/   # regras de entrada/saída por recurso
+│   ├── models/        # modelos Sequelize (PostgreSQL)
+│   ├── schemas/       # schemas Mongoose (MongoDB — Order)
+│   └── middlewares/   # auth, optionalAuth
+├── config/            # database, auth, multer
+├── database/
+│   ├── index.js       # conexões Postgres + Mongo
+│   └── migrations/    # migrations e seeds (sequelize-cli)
+├── routes.js          # rotas (públicas → autenticadas)
+└── server.js
 ```
 
-> As portas dos bancos ficam no `.env` (Postgres em `5434`, Mongo em `27017`).
-> O front (Interface-DevClub) consome `http://localhost:3001` — suba a API antes.
+**Por que dois bancos?** Produtos, usuários e categorias são relacionais e se beneficiam de integridade e _joins_ (PostgreSQL). Pedidos guardam um _snapshot_ dos itens e dados do cliente no momento da compra — um documento auto-contido que evolui de forma independente, caso de uso ideal para MongoDB.
 
-### Variáveis de ambiente (`.env`)
+---
 
+## 🚀 Começando
+
+### Pré-requisitos
+- Node.js 18+
+- Docker (para subir PostgreSQL e MongoDB) ou instâncias locais dos dois.
+
+### 1. Subir os bancos
+```bash
+docker compose up -d
+```
+
+### 2. Configurar e instalar
+```bash
+cp .env.example .env
+npm install
+```
+
+### 3. Migrations e seeds
+```bash
+npx sequelize-cli db:migrate
+```
+Os _seeds_ criam categorias iniciais e os usuários:
+
+| Papel | E-mail | Senha |
+|-------|--------|-------|
+| Admin | `admin@griddle.com` | `admin123` |
+| Cliente | `cliente@griddle.com` | `cliente123` |
+
+### 4. Rodar
+```bash
+npm run dev     # nodemon
+```
+API em `http://localhost:3001`.
+
+### Variáveis de ambiente
 | Variável | Descrição |
-|---|---|
-| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASS` / `DB_NAME` | Conexão Postgres |
-| `MONGO_URL` | Conexão MongoDB (pedidos) |
-| `JWT_SECRET` | Segredo de assinatura do JWT |
-| `JWT_EXPIRES_IN` | Validade do token (ex.: `5d`) |
-| `PORT` | Porta da API |
-| `CORS_ORIGIN` | Origens permitidas (vírgula-separado); vazio = reflete a origem em dev |
+|----------|-----------|
+| `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASS` / `DB_NAME` | PostgreSQL |
+| `MONGO_URL` | String de conexão do MongoDB |
+| `JWT_SECRET` / `JWT_EXPIRES_IN` | Assinatura e validade do token |
+| `PORT` | Porta HTTP (padrão 3001) |
+| `CORS_ORIGIN` | Origens permitidas (vírgula-separado); vazio reflete a origem em dev |
 
-> O primeiro usuário é criado via `POST /users`. Para promovê-lo a admin (necessário para cadastrar produtos/categorias), atualize a coluna `admin` para `true` na tabela `Users`.
+---
+
+## 📡 Endpoints principais
+
+### Públicos
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| `POST` | `/users` | Cadastro |
+| `POST` | `/sessions` | Login (retorna JWT) |
+| `GET` | `/products` · `/products/:id` | Catálogo |
+| `GET` | `/categories` | Categorias |
+| `GET` | `/products/:productId/reviews` | Avaliações |
+| `GET` | `/pages` · `/pages/:slug` | Páginas legais |
+| `GET` | `/settings` | Configurações da loja |
+| `POST` | `/orders` | Criar pedido (convidado ou logado) |
+| `GET` | `/orders/:id` | Acompanhar pedido |
+
+### Autenticados
+| Método | Rota | Acesso |
+|--------|------|--------|
+| `GET` | `/orders/mine` | Usuário logado |
+| `GET` | `/orders` | Admin (todos os pedidos) |
+| `PUT` | `/orders/:id` | Admin (status) |
+| `POST/PUT/DELETE` | `/products`, `/categories` | Admin (com upload) |
+| `POST/PUT/DELETE` | `/products/:productId/reviews` | Usuário logado |
+| `POST/PUT` | `/pages`, `/settings` | Admin |
+
+Imagens servidas em `/product-file` e `/category-file`.
+
+---
+
+## 🔗 Projetos relacionados
+- [CodeBurger — Frontend](../codeburger-frontend) — SPA em React + TypeScript.

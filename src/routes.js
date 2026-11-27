@@ -5,6 +5,7 @@ import UserController from './app/controllers/UserController'
 import SessionController from './app/controllers/SessionController'
 import ProductController from './app/controllers/ProductController'
 import authMiddlewares from './app/middlewares/auth'
+import optionalAuth from './app/middlewares/optionalAuth'
 import CategoryController from './app/controllers/CategoryController'
 import OrderController from './app/controllers/OrderController'
 import PageController from './app/controllers/PageController'
@@ -30,6 +31,12 @@ routes.get('/products/:id', ProductController.show)
 routes.get('/products/:productId/reviews', ReviewController.index)
 routes.get('/categories', CategoryController.index)
 
+// Pedido: convidado ou logado (optionalAuth); acompanhamento público por id.
+routes.post('/orders', optionalAuth, OrderController.store)
+// "mine" antes de ":id" para não ser capturado como id.
+routes.get('/orders/mine', authMiddlewares, OrderController.mine)
+routes.get('/orders/:id', OrderController.show)
+
 routes.use(authMiddlewares)
 
 routes.post('/products/:productId/reviews', ReviewController.store)
@@ -49,7 +56,6 @@ routes.post('/categories', upload.single('file'), CategoryController.store)
 routes.put('/categories/:id', upload.single('file'), CategoryController.update)
 routes.delete('/categories/:id', CategoryController.delete)
 
-routes.post('/orders', OrderController.store)
 routes.put('/orders/:id', OrderController.update)
 routes.get('/orders', OrderController.index)
 

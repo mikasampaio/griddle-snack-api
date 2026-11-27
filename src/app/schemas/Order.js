@@ -11,6 +11,13 @@ const OrderSchema = new mongoose.Schema({
             required: true
         }
     },
+    customer: {
+        email: String,
+        phone: String,
+        address: String,
+        paymentMethod: String,
+        changeFor: Number
+    },
     products: [{
         id: {
             type: Number,

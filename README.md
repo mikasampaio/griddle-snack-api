@@ -1,10 +1,10 @@
-# 🍔 CodeBurger — API
+# 🍔 Griddle Snack — API
 
-API REST da hamburgueria CodeBurger: catálogo, autenticação, pedidos e um painel administrativo.
+API REST da hamburgueria Griddle Snack: catálogo, autenticação, pedidos e um painel administrativo.
 
 Construída em **Node.js + Express**, com **persistência poliglota** — **PostgreSQL** (via Sequelize) para o domínio relacional (usuários, produtos, categorias, páginas, avaliações, configurações) e **MongoDB** (via Mongoose) para os **pedidos**, que têm estrutura flexível e alto volume de escrita.
 
-> Frontend: [CodeBurger — Frontend](../codeburger-frontend).
+> Frontend: [Griddle Snack — Frontend](../codeburger-frontend).
 
 ---
 
@@ -133,4 +133,4 @@ Imagens servidas em `/product-file` e `/category-file`.
 ---
 
 ## 🔗 Projetos relacionados
-- [CodeBurger — Frontend](../codeburger-frontend) — SPA em React + TypeScript.
+- [Griddle Snack — Frontend](../codeburger-frontend) — SPA em React + TypeScript.
